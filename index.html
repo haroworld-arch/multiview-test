@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08131d">
+<title>複数配信モニター — 公式プレーヤー連携版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08131d; --surface:#0e1d29; --surface-2:#132634; --surface-3:#172d3b;
+  --ink:#edf5f5; --muted:#a9bec4; --faint:#6d8993; --line:rgba(194,223,226,.15);
+  --mint:#55e2c0; --mint-soft:rgba(85,226,192,.12); --coral:#ff927e; --coral-soft:rgba(255,146,126,.12);
+  --blue:#76bce8; --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.15);
+  --s0:clamp(.92rem,.88rem + .2vw,1rem); --s1:clamp(1.12rem,1rem + .45vw,1.35rem);
+  --s2:clamp(1.55rem,1.2rem + 1.5vw,2.3rem); --s3:clamp(2.2rem,1.65rem + 3vw,3.65rem);
+  --space:clamp(1rem,.8rem + .8vw,1.5rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 78% 0%,rgba(30,95,99,.23),transparent 34rem),var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-size:var(--s0);line-height:1.75;word-break:normal;overflow-wrap:anywhere}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--mint);text-underline-offset:3px}
+.wrap{width:min(1320px,calc(100% - 40px));margin-inline:auto}
+.topline{border-bottom:1px solid var(--line);background:rgba(8,19,29,.72)}
+.topline-inner{height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font:500 .78rem "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#c3d5d9}
+.brand-mark{display:grid;grid-template-columns:repeat(2,8px);gap:3px;transform:skew(-8deg)}
+.brand-mark i{display:block;width:8px;height:8px;background:var(--mint);border-radius:2px}
+.brand-mark i:nth-child(2){opacity:.55}.brand-mark i:nth-child(3){opacity:.72}.brand-mark i:nth-child(4){background:var(--coral)}
+.live-label{display:inline-flex;align-items:center;gap:8px;font:500 .72rem "DM Mono",monospace;letter-spacing:.06em;color:#bdd0d5}
+.live-label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(85,226,192,.12)}
+.hero{padding:clamp(34px,5vw,66px) 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--mint);font:500 .72rem "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow:before{content:"";width:28px;height:1px;background:var(--mint)}
+h1,h2,h3,p{margin-top:0}
+h1{font:800 var(--s3)/1.08 "Manrope","Noto Sans JP",sans-serif;letter-spacing:-.055em;margin:0;max-width:800px}
+h1 span{color:var(--mint)}
+.hero-copy{max-width:680px;color:#b6c9ce;margin:16px 0 0;line-height:1.85}
+.hero-stamp{width:142px;height:142px;border:1px solid rgba(85,226,192,.34);border-radius:50%;display:grid;place-items:center;position:relative;color:var(--mint);font:500 .72rem/1.7 "DM Mono",monospace;text-align:center;letter-spacing:.08em;transform:rotate(-8deg)}
+.hero-stamp:before,.hero-stamp:after{content:"";position:absolute;border:1px solid rgba(85,226,192,.18);border-radius:50%;inset:9px}.hero-stamp:after{inset:18px;border-style:dashed;opacity:.55}
+.hero-stamp b{font-size:1.8rem;letter-spacing:-.08em;display:block;color:#effbf8}
+.actionbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px;background:rgba(14,29,41,.92);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:0 0 18px}
+.actionbar-label{font:500 .69rem "DM Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:0 8px 0 4px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:#172b38;color:var(--ink);border-radius:10px;padding:9px 13px;min-height:42px;transition:transform .16s ease,border-color .16s ease,background .16s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.83rem;font-weight:600}
+.btn:hover{transform:translateY(-1px);border-color:rgba(85,226,192,.55);background:#1b3542}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible,input:focus-visible{outline:3px solid rgba(85,226,192,.72);outline-offset:2px}
+.btn-primary{background:var(--mint);border-color:var(--mint);color:#09231f}.btn-primary:hover{background:#7cedd1;border-color:#7cedd1}
+.btn-quiet{background:transparent;color:#c2d2d6}
+.btn-alert{color:#ffc0b3;border-color:rgba(255,146,126,.25)}
+.btn-small{min-height:35px;padding:6px 10px;font-size:.76rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.slot{min-width:0;background:linear-gradient(160deg,rgba(19,38,52,.98),rgba(13,27,38,.98));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.slot-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.slot-title{display:flex;align-items:center;gap:10px;min-width:0}
+.slot-number{font:500 .72rem "DM Mono",monospace;color:var(--mint);letter-spacing:.08em;white-space:nowrap}
+.slot-kind{font:500 .68rem "DM Mono",monospace;color:#9eb5bc;border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.slot-status{color:var(--faint);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-body{padding:14px}
+.url-row{display:flex;gap:8px;align-items:stretch}
+.url-input{min-width:0;flex:1;border:1px solid rgba(178,207,211,.2);border-radius:10px;background:#091721;color:var(--ink);padding:10px 12px;font-size:.82rem;outline:none}
+.url-input::placeholder{color:#69818a}
+.url-input:focus{border-color:rgba(85,226,192,.65);box-shadow:0 0 0 3px rgba(85,226,192,.08)}
+.player-stage{position:relative;margin-top:12px;background:#03090d;border:1px solid rgba(196,224,226,.12);border-radius:12px;overflow:hidden;aspect-ratio:16/9;min-height:220px;display:grid;place-items:center}
+.player-stage iframe,.player-stage video{display:block;width:100%;height:100%;border:0;position:absolute;inset:0;background:#03090d}
+.player-stage.is-twitch{aspect-ratio:auto;height:300px;min-height:300px;overflow:auto;display:block}
+.player-stage.is-twitch .player-host{width:100%;height:300px;min-width:400px;min-height:300px}
+.player-host{width:100%;height:100%;position:absolute;inset:0}
+.empty-state{text-align:center;padding:20px;color:#8199a0;font-size:.82rem;line-height:1.8}
+.empty-icon{width:38px;height:28px;border:1px solid #47626b;border-radius:7px;margin:0 auto 12px;position:relative}
+.empty-icon:after{content:"";position:absolute;left:15px;top:8px;border-left:8px solid var(--mint);border-top:5px solid transparent;border-bottom:5px solid transparent;opacity:.8}
+.slot-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+.slot-tools .btn{flex:1 1 auto}
+.slot-tools .btn-remove{flex:0 0 auto;margin-left:auto}
+.slot-note{color:var(--faint);font-size:.72rem;margin:10px 1px 0;min-height:1.4em}
+.note-band{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:17px 18px;margin-top:18px;border:1px solid rgba(255,146,126,.22);border-radius:14px;background:linear-gradient(110deg,rgba(255,146,126,.085),rgba(255,146,126,.025))}
+.note-mark{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:var(--coral-soft);color:var(--coral);font:700 .88rem "DM Mono",monospace}
+.note-band p{margin:0;color:#c5d3d5;font-size:.82rem;line-height:1.8}
+.note-band strong{color:#fff0ed}
+.info-section{margin:38px 0 54px;display:grid;grid-template-columns:minmax(200px,.72fr) minmax(0,1.7fr);gap:32px;border-top:1px solid var(--line);padding-top:24px}
+.info-title .eyebrow{margin-bottom:9px}.info-title h2{font:700 var(--s2)/1.18 "Manrope","Noto Sans JP",sans-serif;letter-spacing:-.04em;margin:0}
+.info-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.info-item{padding:15px 16px;border-left:2px solid rgba(85,226,192,.55);background:rgba(15,31,43,.66);border-radius:0 12px 12px 0}
+.info-item h3{font-size:.88rem;margin:0 0 6px;color:#e7f2f1}.info-item p{margin:0;color:#9fb5bb;font-size:.78rem;line-height:1.8}
+.info-item code{font: .78rem "DM Mono",monospace;color:#b9f8e9}
+.footer{border-top:1px solid var(--line);padding:16px 0 28px;color:#748d95;font-size:.72rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer a{color:#9bcbbf}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e7f6f3;color:#0a211c;padding:10px 15px;border-radius:999px;box-shadow:var(--shadow);font-size:.8rem;font-weight:700;transition:.2s ease;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero-stamp{display:none}.info-section{grid-template-columns:1fr;gap:16px}}
+@media(max-width:700px){.wrap{width:min(100% - 24px,600px)}.grid{grid-template-columns:1fr}.actionbar{gap:7px}.actionbar-label{width:100%;padding-bottom:2px}.actionbar .btn{flex:1 1 calc(50% - 7px)}.actionbar .spacer{display:none}.slot-tools .btn{flex:1 1 calc(33% - 8px)}.info-content{grid-template-columns:1fr}.hero{padding-top:35px}.player-stage{min-height:210px}}
+@media(max-width:420px){.topline-inner{height:48px}.live-label{font-size:.62rem}.url-row{flex-direction:column}.url-row .btn{width:100%}.slot-top{padding:11px 12px}.slot-body{padding:11px}.slot-tools .btn{font-size:.72rem;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:#fff;color:#111}.topline,.hero-stamp,.actionbar,.slot-tools,.url-row,.footer,.toast{display:none!important}.wrap{width:100%}.hero{padding:10px 0}.slot{break-inside:avoid;background:#fff;color:#111;box-shadow:none;border-color:#aaa}.slot-status,.slot-note,.hero-copy{color:#333}.player-stage{background:#eee}.note-band{background:#fff;border-color:#aaa}.info-section{margin-bottom:0}}
+@page{size:A4;margin:16mm}
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap topline-inner"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> MULTI / WATCH</div><div class="live-label">OFFICIAL PLAYER MODE</div></div></div>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Browser-based viewing desk</p>
+      <h1>複数配信<span>モニター</span></h1>
+      <p class="hero-copy">YouTubeとTwitchは公式プレーヤーで表示。各枠ごとに再生・一時停止・ミュートを操作できます。権利者の許可があるHLS URLにも対応します。</p>
+    </div>
+    <div class="hero-stamp" aria-label="最大4枠"><div><b>04</b>PLAYER<br>CHANNELS</div></div>
+  </header>
+
+  <section class="actionbar" aria-label="全体操作">
+    <span class="actionbar-label">全体操作</span>
+    <button class="btn btn-primary" id="playAll" type="button">▶ 全枠を再生</button>
+    <button class="btn" id="pauseAll" type="button">Ⅱ 全枠を一時停止</button>
+    <button class="btn btn-quiet" id="muteAll" type="button">全枠をミュート</button>
+    <button class="btn btn-quiet" id="unmuteAll" type="button">全枠のミュート解除</button>
+    <span class="spacer"></span>
+    <button class="btn btn-small" id="addSlot" type="button">＋ 枠を追加</button>
+  </section>
+
+  <section class="grid" id="grid" aria-label="配信プレーヤー"></section>
+
+  <aside class="note-band" aria-label="重要な制限">
+    <div class="note-mark">!</div>
+    <p><strong>公式プレーヤー方式です。</strong>リンク先の再生制限、埋め込み設定、ログイン要件などはそのまま適用されます。YouTube／Twitchの配信URLをHLSへ抽出・変換する機能ではありません。音声を有効にする操作や自動再生は、端末・ブラウザーの制限で枠ごとのタップが必要になる場合があります。</p>
+  </aside>
+
+  <section class="info-section" aria-labelledby="info-title">
+    <div class="info-title"><p class="eyebrow">Before you load</p><h2 id="info-title">リンクの種類と<br>動作条件</h2></div>
+    <div class="info-content">
+      <article class="info-item"><h3>YouTube</h3><p>動画・ライブ配信の個別URLに対応（<code>watch?v=</code>、<code>youtu.be/</code>、<code>/live/</code>、<code>/shorts/</code>）。チャンネルURLから「現在のライブ」を探す処理や、プレイリストの一括読み込みは含みません。</p></article>
+      <article class="info-item"><h3>Twitch</h3><p>チャンネルURLとVOD（<code>/videos/数字</code>）に対応。Twitchの公式要件により、HTTPSで配信されたページと埋め込み元ドメインの指定が必要です。プレーヤーは最低400×300pxです。</p></article>
+      <article class="info-item"><h3>HLS</h3><p>自分が配信許可を得た、または権利を持つ<code>.m3u8</code> URLを入力します。プレイリストと分割動画の両方にアクセスでき、Web再生に必要なCORSが許可されている必要があります。</p></article>
+      <article class="info-item"><h3>開き方</h3><p>プレーヤーAPIはインターネットから読み込まれます。HTMLファイルを直接開くより、HTTPS対応のWebサイトに置いて開く方法を推奨します。TwitchはHTTPS配信が必須です。</p></article>
+    </div>
+  </section>
+</main>
+<footer class="wrap footer"><span>公式プレーヤー連携の試作版 — 外部サービスの仕様変更により動作が変わる場合があります。</span><span><a href="https://developers.google.com/youtube/iframe_api_reference" target="_blank" rel="noopener">YouTube API</a> · <a href="https://dev.twitch.tv/docs/embed/video-and-clips" target="_blank" rel="noopener">Twitch Embed</a></span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const grid = document.getElementById('grid');
+  const slots = new Map();
+  let nextId = 1;
+  let ytPromise = null;
+  let twitchPromise = null;
+  let hlsPromise = null;
+  let toastTimer = null;
+
+  function toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+  }
+  function safeUrl(text) {
+    let v = text.trim();
+    if (!v) throw new Error('URLを入力してください。');
+    if (/^(www\.|m\.|youtu\.be|youtube\.com|twitch\.tv)/i.test(v)) v = 'https://' + v;
+    let u;
+    try { u = new URL(v); } catch (_) { throw new Error('URLの形式を確認してください。'); }
+    if (!['http:', 'https:'].includes(u.protocol)) throw new Error('http または https のURLを入力してください。');
+    return u;
+  }
+  function parseSource(raw) {
+    const u = safeUrl(raw);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const path = u.pathname.split('/').filter(Boolean);
+    if (host === 'youtu.be' || host.endsWith('youtube.com') || host === 'youtube-nocookie.com') {
+      let id = '';
+      if (host === 'youtu.be') id = path[0] || '';
+      else if (u.searchParams.get('v')) id = u.searchParams.get('v');
+      else if (['embed','shorts','live','v'].includes(path[0])) id = path[1] || '';
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error('YouTubeの動画・配信URLを認識できません。個別の動画URLを使ってください。');
+      return { kind: 'youtube', id, label: 'YOUTUBE' };
+    }
+    if (host === 'twitch.tv' || host.endsWith('.twitch.tv')) {
+      if (path[0] === 'videos' && /^\d+$/.test(path[1] || '')) return { kind: 'twitch', video: 'v' + path[1], label: 'TWITCH VOD' };
+      const reserved = new Set(['directory','downloads','settings','subscriptions','turbo','p','jobs','wallet','inventory','login','signup','search','videos','clips']);
+      const channel = path[0] || '';
+      if (/^[A-Za-z0-9_]{1,25}$/.test(channel) && !reserved.has(channel.toLowerCase())) return { kind: 'twitch', channel, label: 'TWITCH LIVE' };
+      throw new Error('TwitchのチャンネルURLまたは /videos/数字 のVOD URLを使ってください。');
+    }
+    if (/\.m3u8$/i.test(u.pathname)) return { kind: 'hls', url: u.href, label: 'HLS' };
+    throw new Error('YouTube、Twitch、または許可された .m3u8 URLを入力してください。');
+  }
+  function loadScript(src, isReady, timeoutMs=16000) {
+    return new Promise((resolve, reject) => {
+      if (isReady()) return resolve();
+      const script = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => finish(new Error('プレーヤーAPIの読み込みがタイムアウトしました。インターネット接続を確認してください。')), timeoutMs);
+      function finish(err) {
+        if (done) return; done = true; clearTimeout(timer);
+        if (err) reject(err); else resolve();
+      }
+      script.src = src; script.async = true;
+      script.onload = () => { if (isReady()) finish(); };
+      script.onerror = () => finish(new Error('プレーヤーAPIを読み込めませんでした。ネットワーク設定を確認してください。'));
+      document.head.appendChild(script);
+    });
+  }
+  function ensureYouTube() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (!ytPromise) {
+      ytPromise = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('YouTube APIの読み込みがタイムアウトしました。')), 18000);
+        window.onYouTubeIframeAPIReady = () => { clearTimeout(timer); resolve(); };
+        const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+        s.onerror = () => { clearTimeout(timer); reject(new Error('YouTube APIを読み込めませんでした。')); };
+        document.head.appendChild(s);
+      });
+    }
+    return ytPromise;
+  }
+  function ensureTwitch() {
+    if (window.Twitch && window.Twitch.Player) return Promise.resolve();
+    if (!twitchPromise) twitchPromise = loadScript('https://player.twitch.tv/js/embed/v1.js', () => !!(window.Twitch && window.Twitch.Player));
+    return twitchPromise;
+  }
+  function ensureHls() {
+    if (window.Hls) return Promise.resolve();
+    if (!hlsPromise) hlsPromise = loadScript('https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js', () => !!window.Hls);
+    return hlsPromise;
+  }
+  function setStatus(s, text) { s.status.textContent = text; }
+  function setKind(s, text) { s.kindBadge.textContent = text || '待機中'; }
+  function updateMuteButton(s) {
+    s.muteBtn.textContent = s.muted ? '♪ ミュート解除' : '◖♪ ミュート';
+    s.muteBtn.classList.toggle('btn-alert', !s.muted);
+  }
+  function destroy(s) {
+    s.token++;
+    try { if (s.hls) s.hls.destroy(); } catch (_) {}
+    try { if (s.player && s.kind === 'youtube' && typeof s.player.destroy === 'function') s.player.destroy(); } catch (_) {}
+    s.hls = null; s.player = null; s.video = null; s.kind = '';
+    s.stage.classList.remove('is-twitch');
+    s.stage.replaceChildren();
+    const empty = document.createElement('div'); empty.className = 'empty-state';
+    empty.innerHTML = '<div class="empty-icon" aria-hidden="true"></div><strong>再生URLを入力</strong><br>貼り付けて「読み込む」を押してください';
+    s.stage.appendChild(empty);
+    setKind(s, '待機中'); setStatus(s, '未読み込み');
+    s.note.textContent = '';
+    s.playBtn.disabled = true; s.pauseBtn.disabled = true; s.muteBtn.disabled = true;
+    s.muted = true; updateMuteButton(s);
+  }
+  function makeHost(s, twitch=false) {
+    const host = document.createElement('div');
+    host.className = 'player-host';
+    host.id = 'player-' + s.id + '-' + Date.now().toString(36);
+    s.stage.replaceChildren(host);
+    if (twitch) s.stage.classList.add('is-twitch'); else s.stage.classList.remove('is-twitch');
+    return host;
+  }
+  function applyMute(s) {
+    try {
+      if (s.kind === 'youtube' && s.player) s.muted ? s.player.mute() : s.player.unMute();
+      else if (s.kind === 'twitch' && s.player) s.player.setMuted(!!s.muted);
+      else if (s.kind === 'hls' && s.video) s.video.muted = !!s.muted;
+    } catch (_) {}
+    updateMuteButton(s);
+  }
+  function playerError(s, message) { setStatus(s, '再生できません'); s.note.textContent = message; }
+  async function loadSlot(s) {
+    let src;
+    try { src = parseSource(s.input.value); }
+    catch (e) { toast(e.message); setStatus(s, 'URLを確認'); s.note.textContent = e.message; return; }
+    destroy(s);
+    s.kind = src.kind; s.muted = true; updateMuteButton(s);
+    const myToken = s.token;
+    setKind(s, src.label); setStatus(s, 'プレーヤーを準備中…');
+    s.playBtn.disabled = false; s.pauseBtn.disabled = false; s.muteBtn.disabled = false;
+    try {
+      if (src.kind === 'youtube') {
+        await ensureYouTube(); if (myToken !== s.token) return;
+        const host = makeHost(s);
+        s.note.textContent = 'YouTube公式プレーヤーを読み込み中。再生できない場合は埋め込み制限を確認してください。';
+        s.player = new YT.Player(host, {
+          width: '100%', height: '100%', videoId: src.id,
+          playerVars: { playsinline: 1, rel: 0 },
+          events: {
+            onReady: (event) => { if (myToken !== s.token) return; s.player = event.target; s.player.mute(); setStatus(s, '読み込み完了・ミュート中'); s.note.textContent = '再生ボタンを押して開始します。音声は枠ごとに切り替えられます。'; },
+            onError: (event) => { if (myToken !== s.token) return; const msgs = {2:'URLまたは動画IDが無効です。',5:'この動画形式を再生できません。',100:'動画が削除・非公開、または見つかりません。',101:'所有者が外部埋め込みを許可していません。',150:'所有者が外部埋め込みを許可していません。',153:'埋め込み元情報を確認できません。HTTPSサイトから開いてください。'}; playerError(s, msgs[event.data] || 'YouTube側で再生できませんでした。'); }
+          }
+        });
+      } else if (src.kind === 'twitch') {
+        await ensureTwitch(); if (myToken !== s.token) return;
+        const host = makeHost(s, true);
+        const parentHost = window.location.hostname;
+        if (!parentHost || location.protocol !== 'https:') s.note.textContent = 'TwitchはHTTPSで配信されたWebページから開いてください。file:// や通常のHTTPでは再生できない場合があります。';
+        else s.note.textContent = 'Twitch公式プレーヤーを読み込み中。幅400px以上・高さ300px以上が必要です。';
+        const options = { width: '100%', height: '100%', parent: [parentHost || 'localhost'], autoplay: false, muted: true };
+        if (src.video) options.video = src.video; else options.channel = src.channel;
+        s.player = new Twitch.Player(host.id, options);
+        const ready = (window.Twitch.Player && window.Twitch.Player.READY) || 'ready';
+        s.player.addEventListener(ready, () => { if (myToken !== s.token) return; s.player.setMuted(true); setStatus(s, '読み込み完了・ミュート中'); });
+      } else {
+        await ensureHls(); if (myToken !== s.token) return;
+        const host = makeHost(s);
+        const video = document.createElement('video'); video.controls = true; video.playsInline = true; video.muted = true; video.setAttribute('aria-label', 'HLS動画プレーヤー');
+        host.appendChild(video); s.video = video;
+        if (window.Hls.isSupported()) {
+          s.hls = new Hls({ enableWorker: true });
+          s.hls.loadSource(src.url); s.hls.attachMedia(video);
+          s.hls.on(Hls.Events.MANIFEST_PARSED, () => { if (myToken !== s.token) return; setStatus(s, '読み込み完了・ミュート中'); s.note.textContent = 'HLSプレイリストを読み込みました。配信元のCORSとURL有効期限も確認してください。'; });
+          s.hls.on(Hls.Events.ERROR, (_event, data) => { if (myToken !== s.token || !data.fatal) return; playerError(s, 'HLSの取得に失敗しました。URL・CORS・配信元のアクセス権を確認してください。'); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src.url;
+          video.addEventListener('loadedmetadata', () => { if (myToken === s.token) setStatus(s, '読み込み完了・ミュート中'); }, {once:true});
+          video.addEventListener('error', () => { if (myToken === s.token) playerError(s, 'HLSを読み込めません。URLまたは配信元のアクセス設定を確認してください。'); }, {once:true});
+        } else { throw new Error('このブラウザーはHLS再生に対応していません。'); }
+        s.note.textContent = 'HLSの読み込み中…';
+      }
+    } catch (e) {
+      if (myToken !== s.token) return;
+      playerError(s, e && e.message ? e.message : 'プレーヤーの初期化に失敗しました。');
+      toast(e && e.message ? e.message : '読み込みに失敗しました。');
+    }
+  }
+  function playSlot(s) {
+    try {
+      if (s.kind === 'youtube' && s.player) s.player.playVideo();
+      else if (s.kind === 'twitch' && s.player) s.player.play();
+      else if (s.kind === 'hls' && s.video) { const p = s.video.play(); if (p && p.catch) p.catch(() => toast('再生にはプレーヤー内の再生ボタンを押してください。')); }
+    } catch (_) { toast('この枠の再生を開始できませんでした。プレーヤー内の再生ボタンをお試しください。'); }
+  }
+  function pauseSlot(s) {
+    try {
+      if (s.kind === 'youtube' && s.player) s.player.pauseVideo();
+      else if (s.kind === 'twitch' && s.player) s.player.pause();
+      else if (s.kind === 'hls' && s.video) s.video.pause();
+    } catch (_) {}
+  }
+  function createSlot() {
+    if (slots.size >= 4) { toast('最大4枠です。'); return; }
+    const id = nextId++;
+    const card = document.createElement('article'); card.className = 'slot'; card.dataset.slot = id;
+    card.innerHTML = `<div class="slot-top"><div class="slot-title"><span class="slot-number">INPUT 0${id}</span><span class="slot-kind">待機中</span></div><span class="slot-status">未読み込み</span></div><div class="slot-body"><div class="url-row"><input class="url-input" type="url" inputmode="url" autocomplete="url" placeholder="YouTube / Twitch / .m3u8 のURL" aria-label="配信URL"><button class="btn btn-primary btn-small load-btn" type="button">読み込む</button></div><div class="player-stage"><div class="empty-state"><div class="empty-icon" aria-hidden="true"></div><strong>再生URLを入力</strong><br>貼り付けて「読み込む」を押してください</div></div><div class="slot-tools"><button class="btn btn-small play-btn" type="button" disabled>▶ 再生</button><button class="btn btn-small pause-btn" type="button" disabled>Ⅱ 一時停止</button><button class="btn btn-small mute-btn" type="button" disabled>♪ ミュート解除</button><button class="btn btn-small btn-remove btn-quiet" type="button" aria-label="この枠を削除">枠を削除</button></div><p class="slot-note"></p></div>`;
+    grid.appendChild(card);
+    const s = { id, card, input:card.querySelector('.url-input'), stage:card.querySelector('.player-stage'), kindBadge:card.querySelector('.slot-kind'), status:card.querySelector('.slot-status'), note:card.querySelector('.slot-note'), playBtn:card.querySelector('.play-btn'), pauseBtn:card.querySelector('.pause-btn'), muteBtn:card.querySelector('.mute-btn'), player:null, video:null, hls:null, kind:'', muted:true, token:0 };
+    slots.set(id,s);
+    card.querySelector('.load-btn').addEventListener('click', () => loadSlot(s));
+    s.input.addEventListener('keydown', e => { if(e.key === 'Enter') loadSlot(s); });
+    s.playBtn.addEventListener('click', () => playSlot(s));
+    s.pauseBtn.addEventListener('click', () => pauseSlot(s));
+    s.muteBtn.addEventListener('click', () => { if(!s.kind) return; s.muted = !s.muted; applyMute(s); });
+    card.querySelector('.btn-remove').addEventListener('click', () => {
+      if (slots.size <= 2) { toast('最低2枠は残してください。'); return; }
+      destroy(s); slots.delete(id); card.remove();
+    });
+    document.getElementById('addSlot').disabled = slots.size >= 4;
+    document.getElementById('addSlot').style.opacity = slots.size >= 4 ? '.5' : '1';
+  }
+  document.getElementById('addSlot').addEventListener('click', createSlot);
+  document.getElementById('playAll').addEventListener('click', () => { for (const s of slots.values()) playSlot(s); });
+  document.getElementById('pauseAll').addEventListener('click', () => { for (const s of slots.values()) pauseSlot(s); });
+  document.getElementById('muteAll').addEventListener('click', () => { for (const s of slots.values()) { if(s.kind) { s.muted = true; applyMute(s); } } });
+  document.getElementById('unmuteAll').addEventListener('click', () => { for (const s of slots.values()) { if(s.kind) { s.muted = false; applyMute(s); } } toast('音が出ない枠は、その枠のミュート解除ボタンも押してください。'); });
+  createSlot(); createSlot();
+})();
+</script>
+</body>
+</html>
